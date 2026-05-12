@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detail Pasien - RS Permata Hati</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+</head>
+<body class="bg-light">
+
+<nav class="navbar navbar-dark bg-primary shadow-sm mb-4">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="/">🏥 RS Permata Hati</a>
+        <a href="/" class="btn btn-sm btn-light text-primary fw-bold">Kembali</a>
+    </div>
+</nav>
+
+<div class="container">
+    <div class="row">
+        <div class="col-md-4 mb-4">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-white fw-bold">Identitas Pasien</div>
+                <div class="card-body">
+                    <h5 class="text-primary fw-bold">{{ pasien.nama }}</h5>
+                    <p class="text-muted small mb-1">ID Pasien: #{{ pasien.id }}</p>
+                    <hr>
+                    <p><strong>Keluhan Terakhir:</strong><br>{{ pasien.keluhan }}</p>
+                    <p><strong>Status Saat Ini:</strong><br>
+                        <span class="badge rounded-pill {{ 'bg-success' if pasien.status == 'Selesai' else 'bg-warning text-dark' }}">
+                            {{ pasien.status }}
+                        </span>
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-8">
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                    <span class="fw-bold">Riwayat Rekam Medis</span>
+                    <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#modalTambahRiwayat">
+                        + Tambah Catatan
+                    </button>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Tanggal</th>
+                                    <th>Diagnosa</th>
+                                    <th>Tindakan</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for r in riwayat %}
+                                <tr>
+                                    <td><small>{{ r.tanggal.strftime('%d/%m/%Y %H:%M') }}</small></td>
+                                    <td>{{ r.diagnosa }}</td>
+                                    <td>{{ r.tindakan }}</td>
+                                </tr>
+                                {% else %}
+                                <tr>
+                                    <td colspan="3" class="text-center py-4 text-muted">Belum ada riwayat pengobatan.</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modalTambahRiwayat" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <form action="/tambah_riwayat/{{ pasien.id }}" method="POST">
+        <div class="modal-header">
+          <h5 class="modal-title">Tambah Rekam Medis</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label">Diagnosa Dokter</label>
+            <textarea name="diagnosa" class="form-control" rows="2" required></textarea>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Tindakan/Obat</label>
+            <textarea name="tindakan" class="form-control" rows="2" required></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+          <button type="submit" class="btn btn-primary">Simpan Catatan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

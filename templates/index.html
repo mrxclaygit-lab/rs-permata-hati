@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="refresh" content="300">
+    <title>RS Permata Hati - Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <style>
+        .card { border-radius: 12px; }
+        .navbar { margin-bottom: 25px; }
+    </style>
+</head>
+<body class="bg-light">
+
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="#">🏥 RS Permata Hati - Planet Mars❤</a>
+        <div class="d-flex align-items-center">
+            <span class="text-white me-3 d-none d-md-block">Halo, {{ session['username'] }}</span>
+            <a href="/logout" class="btn btn-sm btn-danger shadow-sm" style="color: white !important;">Keluar</a>
+        </div>
+    </div>
+</nav>
+<div class="container mt-3">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category }} alert-dismissible fade show shadow-sm" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+          </div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+</div>
+
+
+<div class="container">
+    <div class="row mb-4 g-2">
+      <div class="col-4">
+          <div class="card bg-primary text-white shadow-sm border-0 h-100">
+              <div class="card-body text-center p-2">
+                  <small>Total</small>
+                  <h4 class="fw-bold mb-0">{{ total }}</h4>
+              </div>
+          </div>
+      </div>
+      <div class="col-4">
+          <div class="card bg-warning text-dark shadow-sm border-0 h-100">
+              <div class="card-body text-center p-2">
+                  <small>Menunggu</small>
+                  <h4 class="fw-bold mb-0">{{ menunggu }}</h4>
+              </div>
+          </div>
+      </div>
+      <div class="col-4">
+          <div class="card bg-success text-white shadow-sm border-0 h-100">
+              <div class="card-body text-center p-2">
+                  <small>Selesai</small>
+                  <h4 class="fw-bold mb-0">{{ selesai }}</h4>
+              </div>
+          </div>
+      </div>
+    </div>
+
+    <div class="row mb-4">
+    <div class="col-md-6 mb-3">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-body">
+                <canvas id="grafikPasien" style="max-height: 200px;"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 mb-3">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-body">
+                <canvas id="grafikKeluhan" style="max-height: 200px;"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+    <div class="card shadow mb-4">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0">Tambah Pasien Baru</h5>
+        </div>
+        <div class="card-body">
+            <form action="/tambah" method="POST" class="row g-3">
+                <div class="col-md-4">
+                    <input type="text" name="nama" class="form-control" placeholder="Nama Pasien" required>
+                </div>
+                <div class="col-md-3">
+                    <input type="text" name="keluhan" class="form-control" placeholder="Keluhan" required>
+                </div>
+                <div class="col-md-3">
+                    <select name="status" class="form-select">
+                        <option value="Menunggu">Menunggu</option>
+                        <option value="Diperiksa">Diperiksa</option>
+                        <option value="Selesai">Selesai</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-success w-100">Simpan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="card shadow-sm mb-5">
+        <div class="card shadow-sm border-0 mb-4">
+          <div class="card-body">
+        <form action="/" method="GET" class="row g-2">
+            <!-- Input Cari Nama -->
+            <div class="col-md-7">
+                <div class="input-group">
+                    <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+                    <input type="text" name="search" class="form-control" placeholder="Cari nama pasien..." value="{{ request.args.get('search', '') }}">
+                </div>
+            </div>
+            <!-- Filter Status -->
+            <div class="col-md-3">
+                <select name="status" class="form-select">
+                    <option value="">Semua Status</option>
+                    <option value="Menunggu" {{ 'selected' if request.args.get('status') == 'Menunggu' }}>Menunggu</option>
+                    <option value="Diperiksa" {{ 'selected' if request.args.get('status') == 'Diperiksa' }}>Diperiksa</option>
+                    <option value="Selesai" {{ 'selected' if request.args.get('status') == 'Selesai' }}>Selesai</option>
+                </select>
+            </div>
+            <!-- Tombol Cari -->
+            <div class="col-md-2 d-grid">
+                <button type="submit" class="btn btn-primary">Filter</button>
+            </div>
+        </form>
+    </div>
+        </div>
+
+              <div class="mb-3 text-end">
+                  <a href="/export_excel" class="btn btn-success shadow-sm">
+                      <i class="bi bi-file-earmark-excel"></i> Export Excel
+                  </a>
+              </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Nama Pasien</th>
+                            <th>Keluhan</th>
+                            <th>Status</th>
+                            <th class="text-center">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for p in daftar_pasien %}
+                        <tr>
+                            <td><strong>{{ p.nama }}</strong></td>
+                            <td><small class="text-muted">{{ p.keluhan }}</small></td>
+                            <td>
+                                {% if p.status == 'Selesai' %}
+                                    <span class="badge rounded-pill bg-success">Selesai</span>
+                                {% elif p.status == 'Menunggu' %}
+                                    <span class="badge rounded-pill bg-warning text-dark">Menunggu</span>
+                                {% elif p.status == 'Diperiksa' %}
+                                    <span class="badge rounded-pill bg-info text-dark">Diperiksa</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-center">
+                                <div class="btn-group">
+                                     <a href="/pasien/{{ p.id }}" class="btn btn-sm btn-outline-info" title="Riwayat">
+                                  <i class="bi bi-person-lines-fill"></i>
+                              </a>
+                                    <a href="/edit/{{ p.id }}" class="btn btn-sm btn-outline-primary" title="Edit">Edit</a>
+                                    {% if p.status != 'Selesai' %}
+                                    <a href="/selesai/{{ p.id }}" class="btn btn-sm btn-outline-success">Selesai</a>
+                                    {% endif %}
+                                    <a href="/hapus/{{ p.id }}" class="btn btn-sm btn-outline-danger" onclick="return confirm('Yakin hapus?')">Hapus</a>
+                                    <a href="/cetak/{{ p.id }}" target="_blank" class="btn btn-sm btn-outline-dark">🖨️</a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    const ctx = document.getElementById('grafikPasien');
+    new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: ['Menunggu', 'Diperiksa', 'Selesai'],
+            datasets: [{
+                data: [{{ menunggu }}, {{ diperiksa }}, {{ selesai }}],
+                backgroundColor: ['#ffc107', '#0dcaf0', '#198754']
+            }]
+        },
+        options: { 
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { position: 'right' } } 
+        }
+    });
+</script>
+<script>
+    const ctxKeluhan = document.getElementById('grafikKeluhan');
+    new Chart(ctxKeluhan, {
+        type: 'bar',
+        data: {
+            labels: {{ labels_keluhan|safe }}, // Ambil dari Flask
+            datasets: [{
+                label: 'Jumlah Kasus',
+                data: {{ data_keluhan|safe }},
+                backgroundColor: '#0d6efd'
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: { legend: { display: false } },
+            scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
+        }
+    });
+
+</script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
